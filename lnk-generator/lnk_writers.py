@@ -42,7 +42,7 @@ class LnkWriterFakeTargetExe(LnkWriter):
         FORBIDDEN_CHARACTERS = ["<", ">", '"', "|", "?", "*"]
         if not any(char in FORBIDDEN_CHARACTERS for char in lnk.fake_path):
             logging.warning(f"adding double quotes{' and RTL character' if lnk.target_cmd else ''} to fake path \"%s\"" % lnk.fake_path)
-            lnk.fake_path = f'"{lnk.fake_path}"{'\u202D' if lnk.target_cmd else ''}'
+            lnk.fake_path = f'"{lnk.fake_path}"{chr(8238) if lnk.target_cmd else ""}'
 
         # SHELL LINK HEADER
         f.write(SHELL_LINK_HEADER.write(link_flags=[SHELL_LINK_HEADER.LinkFlags.HasLinkTargetIDList,
@@ -63,7 +63,7 @@ class LnkWriterFakeTargetExe(LnkWriter):
         f.write(ByteTools.create_bytes(len(lnk.icon_path), 2) + lnk.icon_path.encode('utf-16le'))
         # EXTRA DATA
         f.write(ByteTools.create_bytes(0x00000314, 4) + ByteTools.create_bytes(0xA0000001, 4)
-                + lnk.fake_path.encode(ANSI_ENCODING) + ByteTools.create_bytes(0x00, 260-len(lnk.fake_path.encode(ANSI_ENCODING)))
+                + lnk.fake_path.replace(chr(8238), chr(254)).encode(ANSI_ENCODING) + ByteTools.create_bytes(0x00, 260-len(lnk.fake_path.replace(chr(8238), chr(254)).encode(ANSI_ENCODING)))
                 + lnk.fake_path.encode('utf-16le') + ByteTools.create_bytes(0x00, 520-len(lnk.fake_path.encode('utf-16le')))
                 + ByteTools.create_bytes(0x00, 4))
 
